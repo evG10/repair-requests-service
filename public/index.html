@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход - Ремонтная служба</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container login-container">
+    <div class="card">
+      <h1>🔧 Ремонтная служба</h1>
+      <p style="text-align: center; margin-bottom: 20px; color: #666;">
+        Система управления заявками
+      </p>
+      
+      <div id="alert"></div>
+      
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="username">Имя пользователя</label>
+          <input type="text" id="username" name="username" required placeholder="dispatcher, master1, master2">
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Пароль</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+      </form>
+      
+      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+        <p style="font-size: 14px; color: #666; margin-bottom: 10px;">Тестовые пользователи:</p>
+        <ul style="font-size: 13px; color: #888; padding-left: 20px;">
+          <li><strong>dispatcher</strong> / dispatcher123 (Диспетчер)</li>
+          <li><strong>master1</strong> / master123 (Мастер Алексей)</li>
+          <li><strong>master2</strong> / master123 (Мастер Дмитрий)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    let sessionId = null;
+
+    // Проверка сохранённой сессии
+    function checkSavedSession() {
+      const saved = localStorage.getItem('repairServiceSession');
+      if (saved) {
+        const { sessionId, user } = JSON.parse(saved);
+        // Проверяем валидность сессии
+        fetch(`${API_BASE}/auth/me`, {
+          headers: { 'X-Session-Id': sessionId }
+        })
+        .then(res => {
+          if (res.ok) {
+            return res.json();
+          }
+          throw new Error('Сессия недействительна');
+        })
+        .then(data => {
+          redirectUser(data.user);
+        })
+        .catch(() => {
+          localStorage.removeItem('repairServiceSession');
+        });
+      }
+    }
+
+    function showAlert(message, type = 'error') {
+      const alertEl = document.getElementById('alert');
+      alertEl.className = `alert alert-${type}`;
+      alertEl.textContent = message;
+    }
+
+    function redirectUser(user) {
+      if (user.role === 'dispatcher') {
+        window.location.href = '/dispatcher';
+      } else if (user.role === 'master') {
+        window.location.href = '/master';
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          sessionId = data.sessionId;
+          localStorage.setItem('repairServiceSession', JSON.stringify({
+            sessionId,
+            user: data.user
+          }));
+          redirectUser(data.user);
+        } else {
+          showAlert(data.error || 'Ошибка входа');
+        }
+      } catch (error) {
+        showAlert('Ошибка соединения с сервером');
+      }
+    });
+
+    // Проверяем сессию при загрузке
+    checkSavedSession();
+  </script>
+</body>
+</html>

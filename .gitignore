@@ -1,0 +1,33 @@
+# Node modules
+node_modules/
+
+# Database files
+database.sqlite
+database.sqlite-shm
+database.sqlite-wal
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+
+# Test coverage
+coverage/

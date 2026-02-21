@@ -1,0 +1,25 @@
+{
+  "name": "repair-requests-service",
+  "version": "1.0.0",
+  "description": "Веб-сервис Заявки в ремонтную службу",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "seed": "node seeds/seed.js",
+    "test": "node tests/run-tests.js"
+  },
+  "keywords": ["repair", "requests", "service"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^11.8.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
